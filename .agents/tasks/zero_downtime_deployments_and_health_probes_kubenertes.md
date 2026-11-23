@@ -38,10 +38,10 @@ Client Request
 - Set `maxSurge` and `maxUnavailable` parameters to control how many pods can be created above the desired number and how many can be unavailable during the update process.
 
 ### 4. Verification & Acceptance Criteria
-- [ ] Deploy the manifest using `kubectl apply -f`.
-- [ ] Verify that pods transition to a `Ready` state only after probe checks pass (`kubectl get pods`).
-- [ ] Trigger a rolling update by changing the container image version and verify zero downtime using a continuous `curl` loop against the service endpoint.
-- [ ] Inspect pod description (`kubectl describe pod`) to verify probe configurations and event history.
+- [X] Deploy the manifest using `kubectl apply -f`.
+- [X] Verify that pods transition to a `Ready` state only after probe checks pass (`kubectl get pods`).
+- [X] Trigger a rolling update by changing the container image version and verify zero downtime using a continuous `curl` loop against the service endpoint.
+- [X] Inspect pod description (`kubectl describe pod`) to verify probe configurations and event history.
 
 ## Official Documentation References
 - [Kubernetes Deployments Guide](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)

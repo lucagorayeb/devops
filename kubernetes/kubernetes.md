@@ -81,9 +81,30 @@ O kubernetes são compostos por vários sistemas menores:
 
 
 
+## Administrando o kubernetes
+
+GVK -> Group, Version, Kind
+
+GVR -> Group, Version, Resource -> É o plural do kind. Usado para chamadas rest. -> 
+Endpoints de api para interagir com objetos.
+
+O grupo é definido pela primeira linha no yaml file.
+Ele fica logo depois da chave apiVersion.
+
+A versão fica ao lado do grupo e também é definido pela chave
+apiVersion.
+
+Kind define o tipo de arquivo que o yaml file é. Pode ser um
+pod, um deploy e entre outros.
+
+>> Exemplo 1:
+        apiVersion: apps/v1 -> Grupo apps e Versão 1.
+        kind: Deployment -> O tipo é Deployment.
+
+>> Exemplo 2: 
+        apiVersion: v1 -> Grupo padrão do kubernets e Versão 1.
+        kind: Pod -> O tipo é Pod.
 
 
-
-
-
+### Criando usuário
 
