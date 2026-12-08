@@ -1,24 +1,23 @@
-terraform {
-	required_providers {
-		docker = {
-			source = "kreuzwerker/docker"
-			version = "~> 4.2.0"
-		}
-	}
+provider "aws" {
+  region = "sa-east-1"
 }
 
-provider "docker" {}
+data "aws_ami" "ubuntu" {
+  most_recent = true
 
-resource "docker_image" "nginx" {
-	name = "nginx:latest"
-	keep_locally = false
+  filter {
+    name   = "Luca"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+
+  owners = ["329643319916"] # Canonical
 }
 
-resource "docker_container" "nginx" {
-	image = docker_image.nginx.image_id
-	name = "tutorial"
-	ports {
-		internal = 80
-		external = 8000
-	}
+resource "aws_instance" "app_server" {
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = "t2.micro"
+
+  tags = {
+    Name = "learn-terraform"
+  }
 }

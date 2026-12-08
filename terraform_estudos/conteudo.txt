@@ -1,0 +1,196 @@
+Infraestutura como Código
+
+O IaC é o provisionamento de infraestrutura de TI por meio 
+de arquivos de configuração legíveis por máquinas.
+
+IaC é a aplicação das melhores práticas de desenvolvimento de software (Dev)
+e o mundo das operações (Ops).
+
+IaC é uma forma de trazer padrões de engenharia de software para a infra.
+
+Pilares da IaC
+
+	- Versionamento: Permite que exista um histórico das alterações que
+					 foram feitas. Saber quem alterou, quando e por que.
+
+	- Colaboração: Permite que várias pessoas alterem o mesmo arquivo.
+
+O Terraform é uma ferramenta usada para criar os servidores e a rede onde
+residem. O Ansible é usado para configurar essa infraestrutura.
+
+O Terraform utiliza uma linguagem declarativa ao invés das imperativas que 
+usadas pelas linguagens de script como o Bash Script e o PowerShell Script.
+Esse paradigma informa o stado que quer atingir e a ferramenta faz o meios 
+para que isso aconteça.
+
+A linguagem HCL possui tipos de dados:
+
+	- String: Texto simples sempre entre aspas duplas. Ex: "t2.micro".
+
+	- Number: Números inteiros ou decimais, sem aspas. Ex: 80, 2.5.
+
+	- Bool: Verdadeiro ou Falso. Ex: true, false.
+
+	- List: Uma sequência ordenada de valores. É identificada por colchetes [].
+
+	- Map: Uma coleção de pares chave/valor, identificado por {}.
+
+Resources:
+	Os resources é o mais importante. Declara um componente de infraestrutura,
+	como uma rede, uma instância de banco de dados ou uma regra de DNS.
+
+Variáveis:
+	Para evitar valores fixos no código, usa-se o bloco variable. São usados 
+	como parâmetros de uma função. Em vez de escrever "t2.micro" em vários 
+	lugares é melhor usar uma variável "tamanho_instacia" {} e usa var.tamanho_instancia.
+
+Outputs:
+	Depois do terraform precisa criar infraestrutura. É preciso de 
+	informações sobre ela, como o endereço IP público de um 
+	servidor ou a URL de um banco de dados. O bloco output serve
+	para exibir esses dados no terminal. Facilita o acesso às 
+	informações.
+
+Data Source:
+	Permite ler as informações de recursos já existentes na nuvem 
+	(que não foram criados pelo seu código atual), como buscar o ID
+	da VPC padrão. 
+
+
+Ciclo de Vida
+
+	Init:
+		O terraform init lê os arquivos .tf,
+		identifica quais provedores (ex: AWS, Azure)
+		serão usados e faz o download dos plugins 
+		necessários para a pasta oculta .terraform.
+
+	Plan:
+		O plan lê seu código, compara com o que já
+		existe (ou não) na nuvem e gera um relatório
+		do que será feito. Ex: Vou adicionar 2 recursos,
+		alterar 1 e destruir 0.
+
+	Grafo de Dependência:
+		O terraform monta um grafo inteligente.
+		Ele entende que, para criar um servidor,
+		primeiro precisa criar a rede e o grupo de 
+		segurança. As criações são baseadas nas 
+		dependências.
+
+	Apply:
+		Executa o plano aprovado, chamando as APIs da nuvem
+		para criar ou modificar a infraestrutura real. Ele
+		também atualiza o arquivo de estado que é a 
+		memória do Terraform.
+
+	Destroy:
+		Remove todos os recursos gerenciados naquele projeto.
+		É muito útil para ambientes de teste, evitando custos
+		desnecessários.
+
+	State:
+		O Terraform mantém um arquivo chamado terraform.tfstate.
+		É o cérebro da operação. Ele mapeia seus recursos do 
+		mundo real para o seu código. Nunca editar esse 
+		arquivo manualmente.
+
+	Terraform fmt:
+		Comando que reescreve automaticamente todos os seus arquivos .tf
+		seguindo o padrão canônico da HashiCorp. Esse comando alinha os 
+		sinais de igual (=). 
+
+	Terraform Validate:
+		Comando que verifica sem precisar falar com a nuvem.
+
+Organização dos arquivos:
+
+	terraform: Arquivo que define os providers que devem ser usados
+			   pelo terraform. Ele configura o terraform e define 
+			   a versão do terraform que infraestrutura do projeto
+			   deverá usar.
+
+	main.tf: Local que ficam os recursos principais.
+			 Ele contém o bloco provider e os recursos
+			 principais do projeto.
+
+	variables.tf: Contém apenas as definições de variáveis
+				  de entrada (variables).
+	
+	outputs.tf: Contém apenas os dados de saída (output), 
+				como IPs e URLs que serão exibidos no final.
+
+	terraform.tfvars: Arquivo onde você atribui os valores reais
+					  para as variáveis (ex: reagiao = "us-east-1").
+
+
+Arquivos do exemplo utilizado para estudo:
+
+	terraform.tf:  O arquivo terraform.tf configura o
+				   próprio terraform, incluindo quais 
+				   os provedores para se instalar e 
+				   qual a versão do terraform que vai ser 
+				   usada para promover a infraestrutura.
+
+				   O terraform utiliza providers para 
+				   gerenciar os recursos chamando as 
+				   clouds provedoras de APIs. O terraform
+				   pode suportar qualquer infraestrutura 
+				   com uma API.
+
+				   required_providers deixa que definam 
+				   uma versão restrita para que os 
+				   provedores que configuração usa.
+				   Deve ser definido um argumento source 
+				   e um argumento version em cada 
+				   instância do required_providers.
+
+				   O argumento source define o hostname (opcional),
+				   namespace e o nome do provedor.
+				   No exemplo o nome é "hashicorp/aws".
+				   Assim o endereço do provedor no 
+				   terraform resgistry é registry.terraform.io/hashicorp/aws.
+
+				   O argumento de versão restrita para o uso.
+
+
+	main.tf: O arquivo main.tf é utilizado para definir os
+			 blocos de provedores e outras infraestruturas 
+			 primárias.
+
+			 O bloco de provider configuram todos os 
+			 recursos gerenciados pelo provider como 
+			 as região em que vai cria-lo. O label do 
+			 bloco provider corresponde ao bloco 
+			 required_provider listado no bloco terraform.
+
+			 O bloco data é usado para consultar o provider 
+			 em busca de informações de outros resources.
+			 O Data Source ajuda a manter as configurações 
+			 dinâmicas e evita valores hardcoded.  
+
+			 Os blocos de resource define componentes da 
+			 infraestrutura. O exmplo de estudo mostra 
+			 que o bloco resource vai criar uma 
+			 instância AWS EC2. A primeira linha do 
+			 bloco resource são o resource type e o 
+			 resource name. O resource type no exemplo é
+			 o "aws_instance" o prefixo do resouce type é 
+			 o nome do provider que vai ser usasdo.
+			 O resource type e o resource name juntos 
+			 formam o endereço para o resource na configuração.
+			 
+			 Os argumentos dentro do bloco resource 
+			 configuram o recurso e o comportamento.
+
+				ami -> Especifica qual imagem de máquina 
+					   deve ser usada referenciando o 
+					   id do data source escolhido.
+
+				instance_type -> Define qual nível de serviço da AWS
+								 que vai ser usada. 
+
+				tags -> Definem o nome do EC2.
+		
+		
+		
