@@ -1,0 +1,8 @@
+Erro de referência da branch remota antiga com a branch local atual.
+
+Se por algum acaso a branch local foi criada, mas a sua referência é uma 
+branch antiga e/ou obsoleta pode ser resolvida com os seguintes comandos.
+
+git branch -vv (Mostra qual branch remota referencia a branch local)
+git fetch origin (Verfica se o git reconhece as branchs referenciadas)
+git branch --set-upstream-to=origin/nome-nova-branch (Aqui altera a referência da branch local)

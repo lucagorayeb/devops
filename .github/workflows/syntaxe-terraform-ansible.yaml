@@ -1,6 +1,7 @@
 name: Verificando Sintaxe Terraform e Ansible
 
-on: 
+on:
+  workflow_dispatch:
   pull_request:
     paths:
       - '**.yml'
@@ -10,4 +11,28 @@ on:
 jobs:
   validando_sintaxe:
     runs-on: ubuntu-latest
-    steps: 
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@011c9c50dd621281dae1133f716823da4b0720e3
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@ad4ca75bb5847e638c7fa89b4e52857d58eab647
+        with:
+          terraform_version: "1.17.3"
+
+      - name: Terraform fmt e validate
+        working-directory: terraform_estudos
+        run: |
+          terraform fmt -check
+          terraform init -backend=false
+          terraform validate
+
+      - name: Instalar ansible-core e validar playbook
+        run: |
+          pipx install ansible-core
+          ansible-playbook --syntax-check -i site.yml
+
+        
