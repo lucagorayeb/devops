@@ -1,0 +1,13 @@
+name: Verificando Sintaxe Terraform e Ansible
+
+on: 
+  pull_request:
+    paths:
+      - '**.yml'
+      - '**.yaml'
+      - '**.tf'
+
+jobs:
+  validando_sintaxe:
+    runs-on: ubuntu-latest
+    steps: 
