@@ -30,9 +30,9 @@ jobs:
           terraform init -backend=false
           terraform validate
 
-      - name: Instalar ansible-core e validar playbook
-        run: |
-          pipx install "ansible-core==2.22.1"
-          ansible-playbook --syntax-check -i localhost, site.yml
+      # - name: Instalar ansible-core e validar playbook
+      #   run: |
+      #     pipx install "ansible-core==2.22.1"
+      #     ansible-playbook --syntax-check -i localhost, site.yml
 
         

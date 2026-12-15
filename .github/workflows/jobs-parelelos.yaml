@@ -1,0 +1,54 @@
+name: Criando Matriz de Jobs
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '**.tf'
+      - '**.yaml'
+      - '**.yml'
+      - '**.txt'
+
+jobs:
+  fazendo_checkout:
+    name: Fazendo Checkout
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@011c9c50dd621281dae1133f716823da4b0720e3
+
+  validando_sintaxe_terraform:
+    name: Validando Sintaxe Terraform
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+
+    steps:
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@ad4ca75bb5847e638c7fa89b4e52857d58eab647
+        with:
+          terraform_version: "1.17.3"
+
+      - name: Terraform fmt e Validate
+        working-directory: terraform_estudos
+        run: |
+          terraform fmt -check
+          terraform init -backend=false
+          terraform validate
+
+  validando_sintaxe_ansible:
+    name: Validando Sintaxe Ansible
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+
+    # steps:
+    #   - name: Instalando Ansible playbook
+    #     run: |
+    #       pipx install 
+    
