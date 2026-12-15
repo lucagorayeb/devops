@@ -32,7 +32,7 @@ jobs:
 
       - name: Instalar ansible-core e validar playbook
         run: |
-          pipx install ansible-core
-          ansible-playbook --syntax-check -i site.yml
+          pipx install "ansible-core==2.22.1"
+          ansible-playbook --syntax-check -i localhost, site.yml
 
         
