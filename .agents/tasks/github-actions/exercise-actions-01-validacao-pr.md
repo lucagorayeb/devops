@@ -18,10 +18,10 @@ Criar CI que detecta um defeito real em vez de apenas imprimir mensagens.
 7. Se sua conta/repositório permitir, torne o check obrigatório para merge; caso contrário, registre essa parte como não testada.
 
 ## Aceite
-- [ ] A PR ruim falha pelo defeito previsto, não por problema de instalação ou rede.
-- [ ] A correção faz o check passar sem ignorar códigos de saída.
-- [ ] O workflow está realmente no Git e sua execução identifica o commit.
-- [ ] Você distingue “check falhou” de “GitHub bloqueou o merge”.
+- [x] A PR ruim falha pelo defeito previsto, não por problema de instalação ou rede.
+- [x] A correção faz o check passar sem ignorar códigos de saída.
+- [x] O workflow está realmente no Git e sua execução identifica o commit.
+- [x] Você distingue “check falhou” de “GitHub bloqueou o merge”.
 
 ## Documentação oficial
 - https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions

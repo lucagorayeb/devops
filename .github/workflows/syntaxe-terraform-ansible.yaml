@@ -7,6 +7,7 @@ on:
       - '**.yml'
       - '**.yaml'
       - '**.tf'
+      - '**.txt'
 
 jobs:
   validando_sintaxe:
@@ -19,7 +20,7 @@ jobs:
         uses: actions/checkout@011c9c50dd621281dae1133f716823da4b0720e3
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@ad4ca75bb5847e638c7fa89b4e52857d58eab647
+        uses: hashicorp/setup-terraform@621a36abe323d7134ebf03fc1a8d176c15ee8434
         with:
           terraform_version: "1.17.3"
 
