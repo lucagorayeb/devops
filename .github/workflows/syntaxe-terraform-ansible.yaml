@@ -1,20 +1,31 @@
-name: Verificando Sintaxe Terraform e Ansible
+name: Criando Matriz de Jobs
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
-      - '**.yml'
-      - '**.yaml'
       - '**.tf'
+      - '**.yaml'
+      - '**.yml'
       - '**.txt'
 
+concurrency:
+      group: checkout
+      cancel-in-progress: true
+
 jobs:
-  validando_sintaxe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  # First Job 
+  validando_sintaxe_terraform:
+    name: Validando Sintaxe Terraform
+    strategy:
+      matrix:
+        version: ["1.17.3", "1.17.2", "1.17.0"]
+        directory: [terraform]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 3
     permissions:
       contents: read
+
     steps:
       - name: Checkout
         uses: actions/checkout@011c9c50dd621281dae1133f716823da4b0720e3
@@ -22,18 +33,46 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@621a36abe323d7134ebf03fc1a8d176c15ee8434
         with:
-          terraform_version: "1.17.3"
+          terraform_version: ${{ matrix.version }}
 
-      - name: Terraform fmt e validate
-        working-directory: terraform_estudos
+      - name: Terraform fmt e Validate
+        working-directory: ${{ matrix.directory }}
         run: |
           terraform fmt -check
           terraform init -backend=false
           terraform validate
 
-      # - name: Instalar ansible-core e validar playbook
-      #   run: |
-      #     pipx install "ansible-core==2.22.1"
-      #     ansible-playbook --syntax-check -i localhost, site.yml
+  # Second Job
+  validando_sintaxe_ansible:
+    name: Validando Sintaxe Ansible
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
 
-        
+    steps:
+      - name: Checkout
+        uses: actions/checkout@011c9c50dd621281dae1133f716823da4b0720e3
+
+      - name: Instalando Ansible playbook
+        run: |
+          pipx install ansible-core==2.12.3
+
+  # Third Job
+  criando_artefato:
+    name: Pacotes
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    needs: [validando_sintaxe_terraform, validando_sintaxe_ansible]
+
+    steps:
+      - name: Criar Artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: artefato
+          path: role/inventario
+          retention-days: 1
+
+    
