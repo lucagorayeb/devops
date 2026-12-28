@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# grita.sh
+#
+# Mostra uma palava ($TXT) em maiuscula e com exclamacoes
+# Exemplo: foo -> !!!!!FOO!!!!!
+
+TXT="gritaria"
+TXT="     $TXT     " # Adicioan 5 espacos ao redor.
+TXT=$(echo "$TXT" | tr ' ' '!') # Troca os espacos pro exclamacoes.
+TXT=$(echo "$TXT" | tr "[:lower:]" "[:upper:]") # Deixa o texto com as letras maiusculas.
+echo "$TXT" # Mostra a mensagem.
