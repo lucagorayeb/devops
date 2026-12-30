@@ -27,13 +27,10 @@ int main()
         exit(1);
     }
 
-    // PGresult *res = PQexec(conn, "SELECT version();");
-    // if (PQresultStatus(res) == PGRES_TUPLES_OK) {
-    //     printf("Versão: %s\n", PQgetvalue(res, 0, 0));
-    // }
-
-    char *databaseName = PQdb(conn);
-    printf("DATABASE: %s\n", databaseName);
+    PGresult *res = PQexec(conn, "SELECT version();");
+    if (PQresultStatus(res) == PGRES_TUPLES_OK) {
+        printf("Versão: %s\n", PQgetvalue(res, 0, 0));
+    }
 
     return 0;
 }
