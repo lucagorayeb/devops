@@ -2,24 +2,38 @@
 #include <stdlib.h>
 #include <libpq-fe.h>
 
+// Comando pela compilação:
+// cc main.c -o main -I$(pg_config --includedir) -L$(pg_config --libdir) -lpq
 
-int main() {
-	
-	printf("Versao do postgres: %d\n", PQlibVersion());
+// Comando de execução:
+// set -a && source .env && set +a && ./main
 
-	PGconn *conn = PQconnectdb("host=172.20.0.1 port=9010 dbname=TestePostgres user=admin password=admin@123");
+int main()
+{
 
-	if (PQstatus(conn) != CONNECTION_OK) {
+    const char *host = getenv("POSTGRES_SERVER");
+    const char *port = getenv("POSTGRES_PORT");
+    const char *dbname = getenv("POSTGRES_DATABASE");
+    const char *pgoptions = NULL;
+    const char *pgtty = NULL;
+    const char *user = getenv("POSTGRES_USER");
+    const char *password = getenv("POSTGRES_PASSWORD");
+
+    PGconn *conn = PQsetdbLogin(host, port, pgoptions, pgtty, dbname, user, password);
+
+    if (PQstatus(conn) != CONNECTION_OK) {
         fprintf(stderr, "Falha na conexão: %s\n", PQerrorMessage(conn));
         PQfinish(conn);
         exit(1);
     }
-	
 
-	PGresult *res = PQexec(conn, "SELECT version();");
-    if (PQresultStatus(res) == PGRES_TUPLES_OK) {
-        printf("Versão: %s\n", PQgetvalue(res, 0, 0));
-    }
+    // PGresult *res = PQexec(conn, "SELECT version();");
+    // if (PQresultStatus(res) == PGRES_TUPLES_OK) {
+    //     printf("Versão: %s\n", PQgetvalue(res, 0, 0));
+    // }
 
-	return 0;
+    char *databaseName = PQdb(conn);
+    printf("DATABASE: %s\n", databaseName);
+
+    return 0;
 }
